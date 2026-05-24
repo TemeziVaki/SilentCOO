@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aamukatsaus {{ date_str }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1f2937;">
+  <div style="max-width:640px;margin:0 auto;padding:24px 16px;">
+
+    <div style="background:#111827;color:#ffffff;border-radius:12px;padding:24px;">
+      <div style="font-size:13px;letter-spacing:0.05em;text-transform:uppercase;opacity:0.75;">Invisible COO · Aamukatsaus</div>
+      <h1 style="margin:8px 0 4px 0;font-size:24px;font-weight:600;">Huomenta, {{ owner_name }} ☕</h1>
+      <div style="opacity:0.85;font-size:14px;">{{ date_long }}</div>
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:999px;font-size:12px;">⚠️ {{ attention|length }} vaatii huomiota</span>
+        <span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:999px;font-size:12px;">📥 {{ new_important|length }} uutta tärkeää</span>
+        <span style="background:#d1fae5;color:#065f46;padding:4px 10px;border-radius:999px;font-size:12px;">✅ {{ handled|length }} hoidettu</span>
+        <span style="background:#dbeafe;color:#1e40af;padding:4px 10px;border-radius:999px;font-size:12px;">📋 {{ events|length }} tapahtumaa</span>
+      </div>
+    </div>
+
+    {# --- 1. Today's calendar ----------------------------------------- #}
+    <div style="background:#ffffff;border-radius:12px;padding:20px;margin-top:16px;border:1px solid #e5e7eb;">
+      <h2 style="margin:0 0 12px 0;font-size:18px;font-weight:600;">📋 Tämän päivän kalenteri</h2>
+      {% if events %}
+        {% for e in events %}
+          <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+            <div style="font-weight:600;">{{ e.summary }}</div>
+            <div style="font-size:13px;color:#6b7280;">{{ e.time_range }}{% if e.location %} · {{ e.location }}{% endif %}</div>
+            {% if e.attendees %}
+              <div style="font-size:12px;color:#9ca3af;margin-top:2px;">Osallistujat: {{ e.attendees|join(', ') }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="color:#6b7280;font-size:14px;">Ei merkintöjä tälle päivälle. 🎉</div>
+      {% endif %}
+    </div>
+
+    {# --- 2. Requires attention --------------------------------------- #}
+    <div style="background:#ffffff;border-radius:12px;padding:20px;margin-top:16px;border:1px solid #e5e7eb;border-left:4px solid #dc2626;">
+      <h2 style="margin:0 0 12px 0;font-size:18px;font-weight:600;color:#991b1b;">⚠️ Vaatii huomiosi</h2>
+      {% if attention %}
+        {% for item in attention %}
+          <div style="padding:12px 0;border-bottom:1px solid #f3f4f6;">
+            <div style="font-weight:600;">{{ item.subject }}</div>
+            <div style="font-size:13px;color:#6b7280;">{{ item.from_addr }} · {{ item.received_str }}</div>
+            {% if item.classification_reason %}
+              <div style="font-size:13px;color:#374151;margin-top:4px;">{{ item.classification_reason }}</div>
+            {% endif %}
+            {% if item.owner_notes %}
+              <div style="background:#fef3c7;border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px;color:#92400e;">
+                💡 {{ item.owner_notes }}
+              </div>
+            {% endif %}
+            {% if item.draft_id %}
+              <div style="margin-top:6px;font-size:13px;">
+                <a href="https://mail.google.com/mail/u/0/#drafts" style="color:#1d4ed8;text-decoration:none;">📝 Avaa luonnos Gmailissa →</a>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="color:#6b7280;font-size:14px;">Ei kiireellisiä asioita. 👌</div>
+      {% endif %}
+    </div>
+
+    {# --- 3. Already handled ------------------------------------------ #}
+    <div style="background:#ffffff;border-radius:12px;padding:20px;margin-top:16px;border:1px solid #e5e7eb;border-left:4px solid #10b981;">
+      <h2 style="margin:0 0 12px 0;font-size:18px;font-weight:600;color:#065f46;">✅ Hoidettu automaattisesti</h2>
+      {% if handled %}
+        <div style="font-size:13px;color:#6b7280;margin-bottom:8px;">
+          {{ handled|length }} viestiä luokiteltu ja merkitty Gmailissa. Ei vaadi toimia.
+        </div>
+        {% for item in handled %}
+          <div style="padding:6px 0;font-size:13px;color:#374151;border-bottom:1px solid #f3f4f6;">
+            <span style="color:#9ca3af;">{{ item.category }}</span> · {{ item.subject }}
+            <span style="color:#9ca3af;">— {{ item.from_addr }}</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="color:#6b7280;font-size:14px;">Ei rutiiniviestejä eilisestä.</div>
+      {% endif %}
+    </div>
+
+    {# --- 4. New important since yesterday ---------------------------- #}
+    <div style="background:#ffffff;border-radius:12px;padding:20px;margin-top:16px;border:1px solid #e5e7eb;border-left:4px solid #f59e0b;">
+      <h2 style="margin:0 0 12px 0;font-size:18px;font-weight:600;color:#92400e;">📥 Uudet tärkeät viestit</h2>
+      {% if new_important %}
+        {% for item in new_important %}
+          <div style="padding:10px 0;border-bottom:1px solid #f3f4f6;">
+            <div style="font-weight:600;">{{ item.subject }}</div>
+            <div style="font-size:13px;color:#6b7280;">{{ item.from_addr }} · {{ item.received_str }}</div>
+            {% if item.classification_reason %}
+              <div style="font-size:13px;color:#374151;margin-top:4px;">{{ item.classification_reason }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <div style="color:#6b7280;font-size:14px;">Ei uusia tärkeitä viestejä viime katsauksen jälkeen.</div>
+      {% endif %}
+    </div>
+
+    <div style="text-align:center;margin-top:24px;font-size:12px;color:#9ca3af;">
+      Tämä on automaattinen aamukatsaus. <a href="{{ dashboard_url }}" style="color:#6b7280;">Avaa dashboard →</a><br>
+      Invisible COO · Sinun näkymätön operatiivinen johtajasi.
+    </div>
+  </div>
+</body>
+</html>
